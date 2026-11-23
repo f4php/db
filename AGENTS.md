@@ -2,6 +2,16 @@
 
 DB is a database query builder with a fluent PHP interface that closely mirrors SQL syntax. It is primarily focused on PostgreSQL but ships with both a PostgreSQL and a SQLite adapter. This guide helps AI agents understand and work with the codebase effectively.
 
+## Recipes: how code using DB should look
+
+[recipes/](recipes/README.md) holds executable PHP recipes for common tasks (selecting, filtering, pagination, joins, grouping, related records, writes, transactions). Whenever you write or review code that *uses* the query builder — examples, docs, tests of usage patterns, or application code:
+
+1. Pick the matching recipe from the index [recipes/README.md](recipes/README.md) and read only that file.
+2. Start from its Tier 1 implementation. Escalate to a higher tier only for a concrete requirement the recipe names, and be able to state it.
+3. Never add complexity for extensibility, future-proofing or hypothetical needs; prefer the library's own features and plain application code over new abstractions.
+
+General rules shared by all recipes: [recipes/conventions.md](recipes/conventions.md). Maintaining recipes (format, tests, consumer integration): [recipes/MAINTAINING.md](recipes/MAINTAINING.md). Recipe tests run against PostgreSQL with `composer test:recipes`; `composer test` runs unit and recipe tests.
+
 ## Architecture Overview
 
 ### Core Components

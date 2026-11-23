@@ -5,6 +5,7 @@
 ## Table of Contents
 
 - [Installation](#installation)
+- [Recipes and AI Coding Agents](#recipes-and-ai-coding-agents)
 - [Quick Start](#quick-start)
 - [Configuration](#configuration)
 - [Key Concepts](#key-concepts)
@@ -24,6 +25,20 @@ composer require f4php/db
 ```
 
 PostgreSQL is the primary, first-class database and `ext-pgsql` is a package requirement. Optional adapters are also included for SQLite (`ext-sqlite3`) and MySQL (`ext-mysqli`); these extensions are listed under Composer `suggest` and must be installed separately when the corresponding adapter is used. The optional adapters do not currently remove the package-level `ext-pgsql` requirement.
+
+## Recipes and AI Coding Agents
+
+[recipes/](recipes/README.md) contains tested, runnable PHP recipes for common tasks: selecting and filtering, pagination, joins, grouping, related records, inserts/updates/upserts and transactions. Each starts with the conventional solution and explains when a more complex variant is justified. They are written for developers and for coding agents alike.
+
+Coding agents do not read instruction files inside `vendor/` on their own. To point them at the recipes, run once in your project root:
+
+```bash
+vendor/bin/f4php-db-agents install
+```
+
+This adds a short, marked block linking to `vendor/f4php/db/recipes/` to your `AGENTS.md` (used by Codex, Cursor, GitHub Copilot and others; created if missing), and makes Claude Code read it: a missing `CLAUDE.md` is created containing `@AGENTS.md`, one that already imports `@AGENTS.md` is left alone, and any other `CLAUDE.md` gets the same block. Nothing outside the block is changed, and the command is safe to re-run after upgrades. `vendor/bin/f4php-db-agents uninstall` removes the block again (and deletes files that contain nothing else). Commit the resulting files so the whole team's agents use them.
+
+Limitations: agents follow the links when they decide the task involves database code; an instruction file cannot force it. Tools that read neither `AGENTS.md` nor `CLAUDE.md` need the link added to their own rules (for example a Cursor `.cursor/rules/*.mdc` file).
 
 ## Quick Start
 
