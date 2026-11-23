@@ -24,7 +24,7 @@ The example tables are defined in [schema.sql](schema.sql).
 | [joining-tables.php](joining-tables.php) | include columns from a related table (post + author name); filter by a related table; keep rows without a match (LEFT JOIN) | 1 |
 | [counting-and-grouping.php](counting-and-grouping.php) | counts or sums per group; dashboards; "authors with more than N posts" (GROUP BY / HAVING) | 1 |
 | [related-records.php](related-records.php) | load child lists for many parents (posts with comments) without a query per row; nested JSON output | 1 two queries + PHP grouping · 2 PostgreSQL JSON aggregation |
-| [writing-records.php](writing-records.php) | insert and get the new id; update/delete and know whether a row matched; increment a counter; handle duplicates; insert-or-update | 1 insert/update/delete · 2 ON CONFLICT upsert |
+| [writing-records.php](writing-records.php) | insert and get the new id; insert several rows at once; update/delete and know whether a row matched; increment a counter; handle duplicates; insert-or-update | 1 insert/update/delete · 2 ON CONFLICT upsert |
 | [transactions.php](transactions.php) | several writes that must all succeed or all fail; create a record with child rows atomically | 1 DBTransaction · 2 dependent rows via subquery |
 
 ## Choosing between related recipes

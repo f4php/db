@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace Recipes;
 
 use F4\DB;
+use F4\DB\OnConditionCollection as matching;
 
 // ---------------------------------------------------------------------------
 // Tier 1 — Conventional
@@ -58,7 +59,7 @@ function listAuthorsWithPostCount(int $minimumPosts = 0): array
 {
     return DB::select(['a.id', 'a.name', 'COUNT("p"."id") AS "post_count"'])
         ->from('author a')
-        ->leftJoin('post p')->on('"p"."author_id" = "a"."id"')
+        ->leftJoin('post p')->on(matching::of('p.author_id', 'a.id'))
         ->groupBy('a.id', 'a.name')
         ->having(['COUNT("p"."id") >= {#}' => $minimumPosts])
         ->orderBy(['post_count' => 'DESC'], 'a.name')

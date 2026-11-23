@@ -9,7 +9,8 @@ use InvalidArgumentException;
 use function
     is_array,
     is_numeric,
-    is_scalar
+    is_scalar,
+    sprintf
 ;
 
 /**
@@ -45,6 +46,9 @@ class ValueExpressionCollection extends FragmentCollection
                     }
                 }
             }
+        } elseif ($expression instanceof QueryBuilderInterface) {
+            // A subquery used as a value must be parenthesized: VALUES ($1, (SELECT ...))
+            $this->append(new Fragment(sprintf('(%s)', Fragment::SUBQUERY_PARAMETER_PLACEHOLDER), [$expression]));
         } elseif ($expression instanceof FragmentInterface) {
             $this->append($expression);
         } else {

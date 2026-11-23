@@ -68,6 +68,22 @@ final class WriteRecipesTest extends RecipeTestCase
         $this->assertSame(2, DB::select('COUNT(*)')->from('post_tag')->where(['post_id' => 1])->asValue());
     }
 
+    public function testTagPostManyInsertsAllRowsInOneStatement(): void
+    {
+        \Recipes\tagPostMany(1, ['intro', 'php', 'sql']);
+        \Recipes\tagPostMany(1, []);
+
+        $this->assertCount(1, $this->statements);
+        $this->assertSame(
+            'INSERT INTO "post_tag" ("post_id", "tag") VALUES ($1, $2), ($3, $4), ($5, $6) ON CONFLICT ("post_id", "tag") DO NOTHING',
+            $this->statements[0],
+        );
+        $this->assertSame(
+            ['intro', 'php', 'sql'],
+            \array_column(DB::select('tag')->from('post_tag')->where(['post_id' => 1])->orderBy('tag')->asTable(), 'tag'),
+        );
+    }
+
     public function testSaveAuthorByEmailInsertsOrUpdates(): void
     {
         $this->assertSame(1, \Recipes\saveAuthorByEmail('alice@example.com', 'Alice B.', 'ignored'));

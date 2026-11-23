@@ -7,6 +7,7 @@ namespace F4\DB;
 use
     BadMethodCallException,
     InvalidArgumentException,
+    LogicException,
     Throwable
 ;
 use F4\DB\{
@@ -37,6 +38,10 @@ use F4\{
 };
 
 use function
+    array_all,
+    array_diff_key,
+    array_flip,
+    array_is_list,
     array_key_exists,
     array_keys,
     array_map,
@@ -44,10 +49,13 @@ use function
     array_walk_recursive,
     count,
     get_debug_type,
+    implode,
+    in_array,
     is_array,
     is_int,
     is_string,
-    sprintf
+    sprintf,
+    strval
 ;
 
 class QueryBuilder extends FragmentCollection implements FragmentInterface, FragmentCollectionInterface, QueryBuilderInterface
@@ -55,6 +63,8 @@ class QueryBuilder extends FragmentCollection implements FragmentInterface, Frag
     protected AdapterInterface $adapter;
     /** @var array<string, ConcealmentPath> result keys and paths removed from every returned row, by canonical path */
     protected array $concealedPaths = [];
+    /** @var list<string> columns given to values() for the current INSERT, to reject duplicates */
+    protected array $insertColumns = [];
     public function __construct(?string $connectionString = null, string|AdapterInterface $adapter = Config::DB_ADAPTER_CLASS)
     {
         $this->adapter = match (is_string($adapter)) {
@@ -362,6 +372,7 @@ class QueryBuilder extends FragmentCollection implements FragmentInterface, Frag
     }
     public function insert(): static
     {
+        $this->insertColumns = [];
         $this->append('INSERT');
         $this->resetAllFragmentCollectionsNames();
         return $this;
@@ -570,31 +581,85 @@ class QueryBuilder extends FragmentCollection implements FragmentInterface, Frag
         $this->append(new Parenthesize(new SimpleColumnReferenceCollection(...$arguments))->withPrefix('USING'));
         return $this;
     }
+    /**
+     * values(['a' => 1, 'b' => 2]) adds columns to the single row being inserted; consecutive
+     * calls extend that row (like where() extends WHERE). values([['a' => 1], ['a' => 2]]) inserts
+     * several rows: every row must have the same columns (in any order).
+     */
     public function values(...$arguments): static
     {
-        array_map(
-            callback: function ($argument) {
-                if (!is_array($argument)) {
-                    throw new InvalidArgumentException('values() expects associative array arguments mapping columns to values, got ' . get_debug_type($argument));
+        foreach ($arguments as $argument) {
+            if (!is_array($argument)) {
+                throw new InvalidArgumentException('values() expects associative array arguments mapping columns to values, got ' . get_debug_type($argument));
+            }
+            if ($argument === []) {
+                throw new InvalidArgumentException('values() expects at least one column');
+            }
+            if (array_is_list($argument)) {
+                if (!array_all($argument, fn (mixed $row): bool => is_array($row))) {
+                    throw new InvalidArgumentException('values() expects an array mapping columns to values, or a list of such arrays (one per row)');
                 }
-                $existingFieldsFragmentCollection = $this->findFragmentCollectionByName('insert_fields');
-                $existingValuesFragmentCollection = $this->findFragmentCollectionByName('insert_values');
-                if ($existingFieldsFragmentCollection && $existingValuesFragmentCollection) {
-                    $existingFieldsFragmentCollection
-                        ->findFragmentCollectionByName('insert_fields_collection')
-                        ->append(new SimpleColumnReferenceCollection(...array_keys($argument)));
-                    $existingValuesFragmentCollection
-                        ->findFragmentCollectionByName('insert_values_collection')
-                        ->append(new ValueExpressionCollection(...array_values($argument)));
-                } else {
-                    $this
-                        ->append(new Parenthesize(new SimpleColumnReferenceCollection(...array_keys($argument))->withName('insert_fields_collection'))->withName('insert_fields'))
-                        ->append(new Parenthesize(new ValueExpressionCollection(...array_values($argument))->withName('insert_values_collection'))->withPrefix('VALUES')->withName('insert_values'));
-                };
-            },
-            array: $arguments,
-        );
+                $this->addValueRows($argument);
+            } else {
+                $this->addValueColumns($argument);
+            }
+        }
         return $this;
+    }
+    /** Adds columns to the single row of an INSERT, see values(). */
+    protected function addValueColumns(array $row): void
+    {
+        if ($this->findFragmentCollectionByName('insert_rows') !== null) {
+            throw new LogicException('values() was already given a list of rows; pass all rows in one values([...]) call');
+        }
+        foreach (array_keys($row) as $column) {
+            if (in_array((string) $column, $this->insertColumns, true)) {
+                throw new InvalidArgumentException(sprintf('Column "%s" already has a value; to insert several rows pass a list of rows: values([[...], [...]])', $column));
+            }
+            $this->insertColumns[] = (string) $column;
+        }
+        $existingFieldsFragmentCollection = $this->findFragmentCollectionByName('insert_fields');
+        $existingValuesFragmentCollection = $this->findFragmentCollectionByName('insert_values');
+        if ($existingFieldsFragmentCollection && $existingValuesFragmentCollection) {
+            $existingFieldsFragmentCollection
+                ->findFragmentCollectionByName('insert_fields_collection')
+                ->append(new SimpleColumnReferenceCollection(...array_keys($row)));
+            $existingValuesFragmentCollection
+                ->findFragmentCollectionByName('insert_values_collection')
+                ->append(new ValueExpressionCollection(...array_values($row)));
+        } else {
+            $this
+                ->append(new Parenthesize(new SimpleColumnReferenceCollection(...array_keys($row))->withName('insert_fields_collection'))->withName('insert_fields'))
+                ->append(new Parenthesize(new ValueExpressionCollection(...array_values($row))->withName('insert_values_collection'))->withPrefix('VALUES')->withName('insert_values'));
+        }
+    }
+    /** Adds a multi-row VALUES list, see values(). */
+    protected function addValueRows(array $rows): void
+    {
+        if ($this->findFragmentCollectionByName('insert_fields') !== null) {
+            throw new LogicException('values() was already called for this INSERT; pass all rows in one values([...]) call');
+        }
+        $columns = array_keys($rows[0]);
+        if ($columns === [] || array_is_list($rows[0])) {
+            throw new InvalidArgumentException('values() rows must map column names to values');
+        }
+        $tuples = [];
+        foreach ($rows as $index => $row) {
+            if (count($row) !== count($columns) || array_diff_key($row, array_flip($columns)) !== []) {
+                throw new InvalidArgumentException(sprintf(
+                    'values() row %d has columns (%s), expected the same columns as row 0 (%s)',
+                    $index,
+                    implode(', ', array_keys($row)),
+                    implode(', ', $columns),
+                ));
+            }
+            // Values follow the column order of the first row
+            $tuples[] = new Parenthesize(new ValueExpressionCollection(...array_map(fn (int|string $column): mixed => $row[$column], $columns)));
+        }
+        $this->insertColumns = array_map(strval(...), $columns);
+        $this
+            ->append(new Parenthesize(new SimpleColumnReferenceCollection(...$columns))->withName('insert_fields'))
+            ->append(new ValueExpressionCollection(...$tuples)->withPrefix('VALUES')->withName('insert_rows'));
     }
     public function where(...$arguments): static
     {

@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace Recipes;
 
 use F4\DB;
+use F4\DB\OnConditionCollection as matching;
 
 // ---------------------------------------------------------------------------
 // Tier 1 — Conventional: parents, then children in one IN query
@@ -99,7 +100,7 @@ function listRecentPostsAsDocuments(int $limit = 10): array
 {
     return DB::select(['p.id', 'p.title', 'to_jsonb("a".*) AS "author"', '"c"."comments"'])
         ->from('post p')
-        ->join('author a')->on('"a"."id" = "p"."author_id"')
+        ->join('author a')->on(matching::of('a.id', 'p.author_id'))
         ->leftJoinLateral([
             '({#::#}) AS "c"' => DB::select('COALESCE(jsonb_agg(to_jsonb("comment".*) ORDER BY "comment"."created_at", "comment"."id"), \'[]\') AS "comments"')
                 ->from('comment')

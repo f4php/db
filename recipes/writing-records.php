@@ -6,7 +6,8 @@ declare(strict_types=1);
  * Recipe: inserting, updating and deleting records
  *
  * Use for: "create a record and get its id", "update fields", "increment a
- * counter", "delete", "did the update find the row?", "insert or update",
+ * counter", "delete", "did the update find the row?", "insert several rows",
+ * "insert or update",
  * "ignore duplicates", "handle a unique constraint violation".
  *
  * Tiers:
@@ -132,6 +133,32 @@ function tagPost(int $postId, string $tag): bool
 }
 
 /**
+ * Several rows in one statement: pass a list of rows to values(); every row
+ * has the same columns. ON CONFLICT applies to each row, so tags the post
+ * already has are skipped. An empty list would be an error, hence the guard.
+ *
+ * @param list<string> $tags
+ */
+function tagPostMany(int $postId, array $tags): void
+{
+    if ($tags === []) {
+        return;
+    }
+
+    $rows = [];
+    foreach ($tags as $tag) {
+        $rows[] = ['post_id' => $postId, 'tag' => $tag];
+    }
+
+    DB::insert()
+        ->into('post_tag')
+        ->values($rows)
+        ->onConflict('post_id', 'tag')
+        ->doNothing()
+        ->commit();
+}
+
+/**
  * Insert or update by a natural key. The doUpdateSet() values are bound
  * again; PostgreSQL's "excluded" row ('"name" = "excluded"."name"') is the
  * alternative when the inserted values should be reused verbatim.
@@ -169,15 +196,18 @@ function saveAuthorByEmail(string $email, string $name, string $passwordHash): i
  *   column names (SQL); pick the allowed fields explicitly.
  * - new Fragment('NOW()') in values() when a column DEFAULT already sets it
  *   (created_at here). Only write what the database does not default.
- * - Several values() calls or several arrays to insert several rows: values()
- *   currently supports one row per statement. Insert rows one by one inside a
- *   DBTransaction (see transactions.php), or use raw SQL for large bulk loads.
+ * - Inserting many rows with one statement per row in a loop. Pass a list of
+ *   rows to values() (see tagPostMany()). For very large imports (tens of
+ *   thousands of rows) use PostgreSQL COPY instead of one huge statement.
  *
  * ---------------------------------------------------------------------------
  * Modifying this code
  * ---------------------------------------------------------------------------
  *
  * - Another column on insert: add it to values().
+ * - Several rows at once: values([['author_id' => 1, ...], ['author_id' => 2, ...]]).
+ * - A value from another table: pass a builder,
+ *   'author_id' => DB::select('id')->from('author')->where(['email' => $email]).
  * - An SQL expression as an inserted value: 'published_at' => new F4\DB\Fragment('NOW()').
  * - Update another field: add 'title' => $title to set().
  * - Return the updated row instead of a bool: ->returning('id', 'status',

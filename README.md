@@ -387,6 +387,25 @@ DB::insert()
     ->asValue();
 ```
 
+### INSERT several rows
+
+Pass a list of rows to `values()`; every row must have the same columns (in any order). Consecutive `values()` calls with column arrays still extend the single row being inserted, and repeating a column throws.
+
+```php
+DB::insert()
+    ->into('post_tag')
+    ->values([
+        ['post_id' => 7, 'tag' => 'php'],
+        ['post_id' => 7, 'tag' => 'sql'],
+    ])
+    ->onConflict('post_id', 'tag')
+    ->doNothing()
+    ->commit();
+// INSERT INTO "post_tag" ("post_id", "tag") VALUES ($1, $2), ($3, $4) ON CONFLICT ("post_id", "tag") DO NOTHING
+```
+
+A query builder used as a value becomes a parenthesized subquery: `'author_id' => DB::select('id')->from('author')->where(['email' => $email])`.
+
 ### UPDATE Statement
 
 ```php
@@ -433,6 +452,27 @@ DB::select()
     ->leftJoin('payment p')->on(['"o"."id" = "p"."order_id"'])
     ->where(['o.status' => 'completed'])
     ->asTable();
+
+// Comparing columns: array values in on() are bound data, like everywhere else,
+// so on(['u.id' => 'o.user_id']) compares with the string 'o.user_id'.
+// OnConditionCollection compares columns with columns instead.
+use F4\DB\OnConditionCollection as matching;
+
+DB::select(['u.name', 'o.total'])
+    ->from('user u')
+    ->join('order o')->on(matching::of('u.id', 'o.user_id'))
+    ->asTable();
+// ... JOIN "order" AS "o" ON "u"."id" = "o"."user_id"
+
+// Several column pairs, combined with ordinary (bound) conditions
+DB::select()
+    ->from('user u')
+    ->join('order o')->on([
+        matching::of(['u.id' => 'o.user_id', 'u.tenant_id' => 'o.tenant_id']),
+        'o.status' => 'completed',
+    ])
+    ->asTable();
+// ON ("u"."id" = "o"."user_id" AND "u"."tenant_id" = "o"."tenant_id") AND "o"."status" = $1
 
 // USING clause for natural joins
 DB::select()

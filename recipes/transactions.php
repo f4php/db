@@ -19,7 +19,6 @@ declare(strict_types=1);
 namespace Recipes;
 
 use F4\DB;
-use F4\DB\Fragment;
 use F4\DBTransaction;
 
 // ---------------------------------------------------------------------------
@@ -80,14 +79,11 @@ function createPostWithTags(int $authorId, string $slug, string $title, array $t
             ->returning('id'),
     ];
     foreach ($tags as $tag) {
-        // A builder value needs the Fragment wrapper: values() binds plain
-        // values and inserts Fragments as SQL; ({#::#}) embeds the subquery.
+        // A builder as a value becomes a parenthesized subquery.
         $statements[] = DB::insert()
             ->into('post_tag')
             ->values([
-                'post_id' => new Fragment('({#::#})', [
-                    DB::select('id')->from('post')->where(['slug' => $slug]),
-                ]),
+                'post_id' => DB::select('id')->from('post')->where(['slug' => $slug]),
                 'tag' => $tag,
             ]);
     }

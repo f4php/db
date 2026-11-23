@@ -16,6 +16,7 @@ declare(strict_types=1);
 namespace Recipes;
 
 use F4\DB;
+use F4\DB\OnConditionCollection as matching;
 
 // ---------------------------------------------------------------------------
 // Tier 1 — Conventional
@@ -25,9 +26,11 @@ use F4\DB;
  * join() (INNER JOIN) keeps only posts that have a matching author.
  *
  * - Table aliases come from 'post p' / 'author a' and render "post" AS "p".
- * - on() takes the join condition as SQL: '"a"."id" = "p"."author_id"'.
- *   Do not write on(['a.id' => 'p.author_id']) — the array form treats the
- *   right-hand side as a value and binds the string 'p.author_id'.
+ * - matching::of('a.id', 'p.author_id') compares two columns and renders
+ *   "a"."id" = "p"."author_id". It is needed because in on([...]), as in every
+ *   DB array, values are bound data: on(['a.id' => 'p.author_id']) would
+ *   compare with the string 'p.author_id'. An SQL string,
+ *   on('"a"."id" = "p"."author_id"'), is the equivalent long form.
  * - Columns are listed explicitly and same-named columns are aliased
  *   ('a.name author_name'). Duplicate output names (two "id" columns from
  *   SELECT *) throw DuplicateColumnException instead of overwriting values.
@@ -39,7 +42,7 @@ function listPublishedPostsWithAuthor(): array
 {
     return DB::select(['p.id', 'p.title', 'a.name author_name'])
         ->from('post p')
-        ->join('author a')->on('"a"."id" = "p"."author_id"')
+        ->join('author a')->on(matching::of('a.id', 'p.author_id'))
         ->where([
             'p.status' => 'published',
             'a.active' => true,
@@ -55,7 +58,8 @@ function listPublishedPostsWithAuthor(): array
  *
  * Conditions on the left-joined table belong in on(), not where(): a
  * WHERE "p"."status" = ... would drop the authors without posts again.
- * on() accepts the same array forms as where().
+ * on() accepts the same array forms as where(), and matching::of() can be
+ * one of the entries.
  *
  * Each author appears once per matching post (one-to-many rows are repeated).
  * To nest posts under authors instead, see related-records.php.
@@ -67,7 +71,7 @@ function listAuthorsWithPublishedPosts(): array
     return DB::select(['a.id author_id', 'a.name author_name', 'p.title post_title'])
         ->from('author a')
         ->leftJoin('post p')->on([
-            '"p"."author_id" = "a"."id"',
+            matching::of('p.author_id', 'a.id'),
             'p.status' => 'published',
         ])
         ->orderBy('a.name', 'p.title')
@@ -95,7 +99,8 @@ function listAuthorsWithPublishedPosts(): array
  * ---------------------------------------------------------------------------
  *
  * - Another column from the joined table: add 'a.email author_email' to select().
- * - Another table: chain ->join('other o')->on('"o"."id" = "p"."other_id"').
+ * - Another table: chain ->join('other o')->on(matching::of('o.id', 'p.other_id')).
+ * - Join on several columns: matching::of(['o.id' => 'p.other_id', 'o.org' => 'p.org']).
  * - Filter by the joined table: add 'a.name' => $name to where().
  * - Optional relation: switch join() to leftJoin() and move conditions on the
  *   joined table from where() into on().

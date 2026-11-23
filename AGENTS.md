@@ -196,7 +196,7 @@ DB::select()->from('users')->where([
 ### INSERT/UPDATE Specific
 
 - `into()` - INTO clause (for INSERT)
-- `values()` - VALUES clause (accepts associative arrays)
+- `values()` - VALUES clause: an associative array is one row (consecutive calls add columns; a repeated column throws); a list of associative arrays inserts several rows; a builder value becomes a parenthesized subquery
 - `set()` - SET clause (for UPDATE)
 - `onConflict()` - ON CONFLICT clause
 - `doNothing()` - DO NOTHING action
@@ -233,6 +233,17 @@ DB::select(['u.name', 'o.total'])
     ->on(['"u"."id" = "o"."user_id"'])
     ->where(['u.active' => true])
     ->asTable();
+
+// Column-to-column comparison without hand-quoting. Array values in on() stay
+// bound data (on(['u.id' => 'o.user_id']) compares with a string), like every DB array.
+use F4\DB\OnConditionCollection as matching;
+
+DB::select(['u.name', 'o.total'])
+    ->from('users u')
+    ->leftJoin('orders o')
+    ->on([matching::of('u.id', 'o.user_id'), 'o.status' => 'paid'])
+    ->asTable();
+// ON "u"."id" = "o"."user_id" AND "o"."status" = $1
 ```
 
 ### INSERT with Conflict Handling
@@ -362,6 +373,7 @@ Different collection types handle different SQL clause structures:
 - `ConditionCollection` - AND-joined conditions (WHERE, HAVING, ON)
 - `AnyConditionCollection` - OR-joined conditions
 - `NoneConditionCollection` - NOT (OR-joined) conditions
+- `OnConditionCollection` - column = column equalities (`of('a.id', 'b.a_id')` or `of(['a.id' => 'b.a_id', ...])`); both sides must be column references
 - `SelectExpressionCollection` - SELECT clause expressions
 - `TableReferenceCollection` - Table references with optional aliases
 - `SimpleColumnReferenceCollection` - Column references

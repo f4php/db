@@ -46,6 +46,11 @@ exists, **Tier 2** (customized) or **Tier 3** (extended) alternatives.
   `where()`/`set()`/`values()`, `orderBy()` arguments, join conditions,
   expressions. Never build these from input; map input through an allowlist
   (`match`) as in `optional-filters.php`.
+- Array *values* are never column names, in any method (they are bound data,
+  or a subquery when you pass a builder): `on(['a.id' => 'p.author_id'])`
+  compares with the string `'p.author_id'`. To compare two columns use
+  `F4\DB\OnConditionCollection::of('a.id', 'p.author_id')` (imported as
+  `matching`), or write the condition as an SQL string.
 - Plain identifiers (`status`, `p.status`, `post p`, `title headline`) are quoted
   automatically. Inside SQL expressions you write the quotes yourself:
   `'"view_count" >= {#}'`.
