@@ -256,4 +256,16 @@ final class DBTransactionTest extends TestCase
 
         $this->assertNull(new DB(adapter: $adapter)->select()->from('users')->where(['id' => 2])->asRow(), 'The insert must have been rolled back.');
     }
+
+    #[RequiresPhpExtension('sqlite3')]
+    public function testLenientConcealmentDoesNotRollBackTransaction(): void
+    {
+        $adapter = self::sqliteWithUsers();
+        $result = new DBTransaction(adapter: $adapter)
+            ->add(DB::insert()->into('users')->values(['id' => 2, 'name' => 'bob', 'password_hash' => 'h2'])->returning('*')->concealing('pasword_hash')->concealingStrictly(false))
+            ->commit();
+
+        $this->assertSame([['id' => 2, 'name' => 'bob', 'password_hash' => 'h2']], $result[1]);
+        $this->assertNotNull(new DB(adapter: $adapter)->select()->from('users')->where(['id' => 2])->asRow());
+    }
 }

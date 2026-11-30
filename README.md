@@ -781,6 +781,21 @@ not retry writes because of it (inside a `DBTransaction` the transaction is
 rolled back instead). Set `DB_STRICT_CONCEAL = false` to silently ignore
 keys and paths that do not match.
 
+`DB_STRICT_CONCEAL` is the default for every query. Override it per query with
+`concealingStrictly()`, which takes a boolean (default `true`):
+
+```php
+// Lenient for this query only, regardless of DB_STRICT_CONCEAL
+User::query()->select(['id', 'name'])->concealingStrictly(false)->asTable();
+
+// Strict for this query only, even if DB_STRICT_CONCEAL is false
+DB::select()->from('user')->concealing('password_hash')->concealingStrictly()->asTable();
+```
+
+The last call wins, and the setting applies to all of the query's concealment
+rules at execution time, including inside a `DBTransaction`. Clones keep their
+own setting.
+
 ## Data Types
 
 DB attempts to cast returned values to appropriate PHP types, but since PHP and DBMS type systems are not fully compatible, some inconsistencies may occur. Type conversion is adapter-specific.

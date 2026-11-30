@@ -63,6 +63,8 @@ class QueryBuilder extends FragmentCollection implements FragmentInterface, Frag
     protected AdapterInterface $adapter;
     /** @var array<string, ConcealmentPath> result keys and paths removed from every returned row, by canonical path */
     protected array $concealedPaths = [];
+    /** Whether a concealed key or path missing from the result throws; defaults to Config::DB_STRICT_CONCEAL */
+    protected bool $strictConcealment = Config::DB_STRICT_CONCEAL;
     /** @var list<string> columns given to values() for the current INSERT, to reject duplicates */
     protected array $insertColumns = [];
     public function __construct(?string $connectionString = null, string|AdapterInterface $adapter = Config::DB_ADAPTER_CLASS)
@@ -162,6 +164,11 @@ class QueryBuilder extends FragmentCollection implements FragmentInterface, Frag
         }
         return $this;
     }
+    public function concealingStrictly(bool $strict = true): static
+    {
+        $this->strictConcealment = $strict;
+        return $this;
+    }
     /** @return list<ConcealmentPath> */
     protected function normalizeConcealmentPaths(array $arguments): array
     {
@@ -179,7 +186,7 @@ class QueryBuilder extends FragmentCollection implements FragmentInterface, Frag
     }
     public function applyConcealment(array $result): array
     {
-        return new Concealer(...array_values($this->concealedPaths))->apply($result, Config::DB_STRICT_CONCEAL);
+        return new Concealer(...array_values($this->concealedPaths))->apply($result, $this->strictConcealment);
     }
     public function createIndex(...$arguments): static
     {

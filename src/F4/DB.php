@@ -29,6 +29,7 @@ use function str_contains;
  * @method static QueryBuilderInterface alterColumn(...$arguments) Alter column
  * @method static QueryBuilderInterface alterTableIfExists(...$arguments) Alter table if exists
  * @method static QueryBuilderInterface concealing(...$arguments) Conceal result keys
+ * @method static QueryBuilderInterface concealingStrictly(bool $strict = true) Set per-query strict concealment
  * @method static QueryBuilderInterface createIndex(...$arguments) Create index
  * @method static QueryBuilderInterface createIndexIfNotExists(...$arguments) Create index if not exists
  * @method static QueryBuilderInterface createTable(string $name, array $columns) Create table
@@ -100,6 +101,7 @@ use function str_contains;
  * @method QueryBuilderInterface alterColumn(...$arguments) Alter column
  * @method QueryBuilderInterface alterTableIfExists(...$arguments) Alter table if exists
  * @method QueryBuilderInterface concealing(...$arguments) Conceal result keys
+ * @method QueryBuilderInterface concealingStrictly(bool $strict = true) Set per-query strict concealment
  * @method QueryBuilderInterface createIndex(...$arguments) Create index
  * @method QueryBuilderInterface createIndexIfNotExists(...$arguments) Create index if not exists
  * @method QueryBuilderInterface createTable(string $name, array $columns) Create table

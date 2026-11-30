@@ -36,6 +36,11 @@ interface QueryBuilderInterface extends FragmentCollectionInterface, FragmentInt
     public function createMaterializedViewIfNotExists(...$arguments): static;
     public function commit(?int $stopAfter = null): array;
     public function concealing(...$arguments): static;
+    /**
+     * Override Config::DB_STRICT_CONCEAL for this query: when strict, a concealed key or
+     * path missing from the result throws ConcealedColumnNotFoundException.
+     */
+    public function concealingStrictly(bool $strict = true): static;
     public function crossJoin(...$arguments): static;
     public function crossJoinLateral(...$arguments): static;
     public function delete(): static;

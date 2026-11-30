@@ -297,6 +297,52 @@ final class ConcealmentTest extends TestCase
         new DB(adapter: $adapter)->select()->from('t')->concealing('$.lead.pasword')->asTable();
     }
 
+    public function testConcealingStrictlyFalseIgnoresMissingKeys(): void
+    {
+        $this->assertSame(
+            [['id' => 1, 'name' => 'alice', 'totp_secret' => 's1'], ['id' => 2, 'name' => 'bob', 'totp_secret' => 's2']],
+            $this->users()->concealing('pasword_hash', 'password_hash')->concealingStrictly(false)->asTable(),
+        );
+    }
+
+    public function testConcealingStrictlyFalseIgnoresNestedTypo(): void
+    {
+        $adapter = self::fixtureAdapter([['id' => 1, 'lead' => ['name' => 'n', 'passwordHash' => 'h']]]);
+        $this->assertSame(
+            [['id' => 1, 'lead' => ['name' => 'n']]],
+            new DB(adapter: $adapter)->select()->from('t')->concealing('$.lead.pasword', '$.lead.passwordHash')->concealingStrictly(false)->asTable(),
+        );
+    }
+
+    public function testConcealingStrictlyLastCallWins(): void
+    {
+        $this->expectException(ConcealedColumnNotFoundException::class);
+        $this->users()->concealingStrictly(false)->concealing('pasword_hash')->concealingStrictly(true)->asTable();
+    }
+
+    public function testConcealingStrictlyDefaultsToStrict(): void
+    {
+        $this->expectException(ConcealedColumnNotFoundException::class);
+        $this->users()->concealing('pasword_hash')->concealingStrictly()->asTable();
+    }
+
+    public function testClonesHaveIndependentStrictness(): void
+    {
+        $base = $this->users()->concealing('pasword_hash');
+        $lenient = (clone $base)->concealingStrictly(false);
+        $this->assertCount(2, $lenient->asTable());
+        $this->expectException(ConcealedColumnNotFoundException::class);
+        $base->asTable();
+    }
+
+    public function testConcealingStrictlyDoesNotAffectGeneratedSql(): void
+    {
+        $this->assertSame(
+            $this->users()->getPreparedStatement()->query,
+            $this->users()->concealingStrictly(false)->getPreparedStatement()->query,
+        );
+    }
+
     public function testHooksReceiveNestedConcealedResult(): void
     {
         $observed = null;

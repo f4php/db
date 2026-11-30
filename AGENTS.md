@@ -105,6 +105,9 @@ and before the `AFTER_SQL_SUBMIT` hook, so hooks and
 never changes the generated SQL. With `Config::DB_STRICT_CONCEAL`, a key or path
 segment missing from any reached row/object, or a non-null scalar where a path must
 descend, throws `ConcealedColumnNotFoundException`; `null` and empty lists are skipped.
+`concealingStrictly(bool $strict = true)` overrides `DB_STRICT_CONCEAL` for one query
+(last call wins; stored in `QueryBuilder::$strictConcealment`, which defaults to the
+config constant).
 
 ### Example
 
@@ -206,6 +209,7 @@ DB::select()->from('users')->where([
 ### Result Processing
 
 - `concealing()`, `revealing()` - Omit / re-introduce result keys (see Result Concealment)
+- `concealingStrictly()` - Per-query override of `DB_STRICT_CONCEAL`
 
 ### Raw SQL
 
