@@ -48,6 +48,15 @@ abstract class RecipeTestCase extends TestCase
         HookManager::resetHooks(HookManager::BEFORE_SQL_SUBMIT);
     }
 
+    protected function requirePostgresqlMajor(int $major): void
+    {
+        $versionNum = (int) \F4\DB::select("current_setting('server_version_num')")->asValue();
+        if (\intdiv($versionNum, 10000) < $major) {
+            $this->markTestSkipped(\sprintf('Requires PostgreSQL %d+, server is %d', $major, $versionNum));
+        }
+        $this->statements = [];
+    }
+
     protected function lastStatement(): string
     {
         return $this->statements[\array_key_last($this->statements)] ?? '';

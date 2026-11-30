@@ -42,6 +42,11 @@ use function str_contains;
  * @method static QueryBuilderInterface crossJoinLateral(...$arguments) Cross join lateral
  * @method static QueryBuilderInterface delete() Delete
  * @method static QueryBuilderInterface doNothing() Do nothing
+ * @method static QueryBuilderInterface doSelect() Do select
+ * @method static QueryBuilderInterface doSelectForKeyShare() Do select for key share
+ * @method static QueryBuilderInterface doSelectForNoKeyUpdate() Do select for no key update
+ * @method static QueryBuilderInterface doSelectForShare() Do select for share
+ * @method static QueryBuilderInterface doSelectForUpdate() Do select for update
  * @method static QueryBuilderInterface doUpdateSet(...$arguments) Do update set
  * @method static QueryBuilderInterface dropColumn(...$arguments) Drop column
  * @method static QueryBuilderInterface dropColumnIfExists(...$arguments) Drop column if exists
@@ -114,6 +119,11 @@ use function str_contains;
  * @method QueryBuilderInterface crossJoinLateral(...$arguments) Cross join lateral
  * @method QueryBuilderInterface delete(...$arguments) Delete
  * @method QueryBuilderInterface doNothing(...$arguments) Do nothing
+ * @method QueryBuilderInterface doSelect() Do select
+ * @method QueryBuilderInterface doSelectForKeyShare() Do select for key share
+ * @method QueryBuilderInterface doSelectForNoKeyUpdate() Do select for no key update
+ * @method QueryBuilderInterface doSelectForShare() Do select for share
+ * @method QueryBuilderInterface doSelectForUpdate() Do select for update
  * @method QueryBuilderInterface doUpdateSet(...$arguments) Do update set
  * @method QueryBuilderInterface dropColumn(...$arguments) Drop column
  * @method QueryBuilderInterface dropColumnIfExists(...$arguments) Drop column if exists

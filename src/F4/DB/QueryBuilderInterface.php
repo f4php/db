@@ -45,6 +45,11 @@ interface QueryBuilderInterface extends FragmentCollectionInterface, FragmentInt
     public function crossJoinLateral(...$arguments): static;
     public function delete(): static;
     public function doNothing(): static;
+    public function doSelect(): static;
+    public function doSelectForKeyShare(): static;
+    public function doSelectForNoKeyUpdate(): static;
+    public function doSelectForShare(): static;
+    public function doSelectForUpdate(): static;
     public function doUpdateSet(...$arguments): static;
     public function dropColumn(...$arguments): static;
     public function dropColumnIfExists(...$arguments): static;

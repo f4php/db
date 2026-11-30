@@ -95,6 +95,24 @@ final class WriteRecipesTest extends RecipeTestCase
         $this->assertSame(6, \Recipes\saveAuthorByEmail('erin@example.com', 'Erin', 'hash-erin'));
     }
 
+    public function testAuthorIdByEmailReturnsExistingOrNewId(): void
+    {
+        $this->requirePostgresqlMajor(19);
+
+        $this->assertSame(1, \Recipes\authorIdByEmail('alice@example.com', 'Ignored', 'ignored'));
+        $this->assertSame(
+            'INSERT INTO "author" ("email", "name", "password_hash") VALUES ($1, $2, $3) ON CONFLICT ("email") DO SELECT RETURNING "id"',
+            $this->lastStatement(),
+        );
+        $this->assertSame(
+            ['name' => 'Alice', 'password_hash' => 'hash-alice'],
+            DB::select(['name', 'password_hash'])->from('author')->where(['id' => 1])->asRow(),
+        );
+        // The conflicting insert above consumed identity value 5.
+        $this->assertSame(6, \Recipes\authorIdByEmail('erin@example.com', 'Erin', 'hash-erin'));
+        $this->assertSame(6, \Recipes\authorIdByEmail('erin@example.com', 'Erin', 'hash-erin'));
+    }
+
     // transactions.php
 
     public function testArchiveAuthorUpdatesBothTables(): void

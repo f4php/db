@@ -240,6 +240,31 @@ class QueryBuilder extends FragmentCollection implements FragmentInterface, Frag
         $this->append('DO NOTHING');
         return $this;
     }
+    public function doSelect(): static
+    {
+        $this->append('DO SELECT');
+        return $this;
+    }
+    public function doSelectForKeyShare(): static
+    {
+        $this->append('DO SELECT FOR KEY SHARE');
+        return $this;
+    }
+    public function doSelectForNoKeyUpdate(): static
+    {
+        $this->append('DO SELECT FOR NO KEY UPDATE');
+        return $this;
+    }
+    public function doSelectForShare(): static
+    {
+        $this->append('DO SELECT FOR SHARE');
+        return $this;
+    }
+    public function doSelectForUpdate(): static
+    {
+        $this->append('DO SELECT FOR UPDATE');
+        return $this;
+    }
     public function doUpdateSet(...$arguments): static
     {
         match ($existingNamedFragmentCollection = $this->findFragmentCollectionByName('do_update_set')) {

@@ -203,6 +203,8 @@ DB::select()->from('users')->where([
 - `set()` - SET clause (for UPDATE)
 - `onConflict()` - ON CONFLICT clause
 - `doNothing()` - DO NOTHING action
+- `doSelect()` - DO SELECT action (PostgreSQL 19+; returns the existing row via `returning()`, which is required)
+- `doSelectForUpdate()`, `doSelectForNoKeyUpdate()`, `doSelectForShare()`, `doSelectForKeyShare()` - DO SELECT with a row lock
 - `doUpdateSet()` - DO UPDATE SET action
 - `returning()` - RETURNING clause
 

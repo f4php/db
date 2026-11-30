@@ -7,13 +7,14 @@ declare(strict_types=1);
  *
  * Use for: "create a record and get its id", "update fields", "increment a
  * counter", "delete", "did the update find the row?", "insert several rows",
- * "insert or update",
+ * "insert or update", "get or create",
  * "ignore duplicates", "handle a unique constraint violation".
  *
  * Tiers:
  *   Tier 1 — insert / update / delete with RETURNING.
- *   Tier 2 — upsert with ON CONFLICT, for writes that may collide with an
- *            existing row (idempotent operations, concurrent requests).
+ *   Tier 2 — upsert / get-or-create with ON CONFLICT, for writes that may
+ *            collide with an existing row (idempotent operations, concurrent
+ *            requests).
  *
  * Related: transactions.php (several writes that must succeed together).
  */
@@ -178,6 +179,28 @@ function saveAuthorByEmail(string $email, string $name, string $passwordHash): i
         ->asValue();
 }
 
+/**
+ * Get or create by a natural key (PostgreSQL 19+): returns the id of the
+ * author with this email, inserting the author first if there is none. On a
+ * conflict doSelect() leaves the existing row unchanged and RETURNING yields
+ * it, so $name and $passwordHash are only used for a new author. RETURNING is
+ * required with DO SELECT.
+ */
+function authorIdByEmail(string $email, string $name, string $passwordHash): int
+{
+    return (int) DB::insert()
+        ->into('author')
+        ->values([
+            'email' => $email,
+            'name' => $name,
+            'password_hash' => $passwordHash,
+        ])
+        ->onConflict('email')
+        ->doSelect()
+        ->returning('id')
+        ->asValue();
+}
+
 /*
  * ---------------------------------------------------------------------------
  * What to avoid
@@ -186,6 +209,9 @@ function saveAuthorByEmail(string $email, string $name, string $passwordHash): i
  * - SELECT-before-INSERT to check uniqueness or existence. It races under
  *   concurrency and costs a round trip; rely on the constraint (Tier 1 catch)
  *   or ON CONFLICT (Tier 2).
+ * - doUpdateSet() with a no-op assignment ('"email" = "excluded"."email"')
+ *   only to get the existing row back from RETURNING. On PostgreSQL 19+ use
+ *   doSelect(); it does not write or fire update triggers.
  * - SELECT-before-UPDATE to find out whether the row exists. Use RETURNING.
  * - Reading a value, changing it in PHP and writing it back (counters,
  *   balances). Express the change in SQL in set().
@@ -213,4 +239,7 @@ function saveAuthorByEmail(string $email, string $name, string $passwordHash): i
  * - Return the updated row instead of a bool: ->returning('id', 'status',
  *   'published_at')->asRow(), or ->returning() for all columns.
  * - Soft delete: replace delete() with update('post')->set(['status' => 'archived']).
+ * - Get-or-create that then modifies the existing row in the same transaction:
+ *   doSelectForUpdate() instead of doSelect() locks it (doSelectForShare(),
+ *   doSelectForNoKeyUpdate() and doSelectForKeyShare() for weaker locks).
  */

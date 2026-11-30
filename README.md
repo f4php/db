@@ -183,6 +183,7 @@ SQLite and MySQL support is intentionally not first-class. In particular:
 
 - PostgreSQL-specific raw expressions that use double-quoted identifiers may need rewriting for MySQL.
 - `onConflict()`, `doNothing()`, and `doUpdateSet()` generate PostgreSQL/SQLite-style `ON CONFLICT` syntax; MySQL instead uses `ON DUPLICATE KEY UPDATE`.
+- `doSelect()` and its `doSelectFor…()` locking variants require PostgreSQL 19 or later; SQLite and MySQL do not support `ON CONFLICT … DO SELECT`.
 - MySQL does not support `FULL OUTER JOIN` and does not generally support DML `RETURNING`; lateral and set-operation syntax is version-dependent.
 - SQLite does not support lateral joins or `DROP TABLE ... CASCADE`; support for features such as `RETURNING` and right/full joins also depends on the deployed SQLite version.
 - Set-operation and grouping variants vary by MySQL and SQLite version. Validate generated SQL against the target server and use `raw()` where a database-specific statement is required.
@@ -243,6 +244,7 @@ Currently supported keywords are:
 `crossJoinLateral()`,
 `delete()`,
 `doNothing()`,
+`doSelect()`, `doSelectForUpdate()`, `doSelectForNoKeyUpdate()`, `doSelectForShare()`, `doSelectForKeyShare()`,
 `doUpdateSet()`,
 `dropTable()`,
 `dropTableIfExists()`,
@@ -433,6 +435,41 @@ DB::insert()
     ->onConflict('key')
     ->doUpdateSet(['value' => 'dark', '"updated_at" = NOW()'])
     ->commit();
+```
+
+### Get or create (ON CONFLICT DO SELECT, PostgreSQL 19+)
+
+`doSelect()` returns the existing row from `RETURNING` instead of updating it,
+so a conflicting insert yields the row that is already there. A conflict target
+and `RETURNING` are required.
+
+```php
+$tagId = DB::insert()
+    ->into('tag')
+    ->values(['name' => 'php'])
+    ->onConflict('name')
+    ->doSelect()
+    ->returning('id')
+    ->asValue();
+// INSERT INTO "tag" ("name") VALUES ($1) ON CONFLICT ("name") DO SELECT RETURNING "id"
+```
+
+To lock the existing row, use `doSelectForUpdate()`, `doSelectForNoKeyUpdate()`,
+`doSelectForShare()` or `doSelectForKeyShare()` instead of `doSelect()`. A
+`where()` called afterwards becomes the `DO SELECT … WHERE` condition: a
+conflicting row that does not satisfy it is not returned (but is still locked
+by the locking variants).
+
+```php
+DB::insert()
+    ->into('distributor d')
+    ->values(['did' => 12, 'dname' => 'Micro Devices Inc'])
+    ->onConflict('did')
+    ->doSelectForUpdate()
+    ->where(['"d"."dname" <> "excluded"."dname"'])
+    ->returning()
+    ->asRow();
+// ... ON CONFLICT ("did") DO SELECT FOR UPDATE WHERE "d"."dname" <> "excluded"."dname" RETURNING *
 ```
 
 ### JOIN Operations
