@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace F4\Tests\DB;
 
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use InvalidArgumentException;
 use LogicException;
 use F4\DB\DelimitedIdentifier;
 
@@ -48,5 +50,30 @@ final class DelimitedIdentifierTest extends TestCase
     {
         $this->expectException(LogicException::class);
         new DelimitedIdentifier('col')->getPreparedStatement();
+    }
+
+    public static function placeholderNames(): array
+    {
+        return [
+            'single exact' => ['{#}'],
+            'comma exact' => ['{#,...#}'],
+            'subquery exact' => ['{#::#}'],
+            'single embedded' => ['col{#}'],
+            'comma embedded' => ['a{#,...#}b'],
+            'subquery embedded' => ['{#::#}_x'],
+        ];
+    }
+
+    #[DataProvider('placeholderNames')]
+    public function testConstructorRejectsPlaceholderTokens(string $name): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('reserved placeholder token');
+        new DelimitedIdentifier($name, new MockAdapter());
+    }
+
+    public function testConstructorAcceptsBracesWithoutPlaceholderToken(): void
+    {
+        $this->assertSame('"{#col}"', new DelimitedIdentifier('{#col}', new MockAdapter())->getQuery());
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace F4\DB;
 
+use InvalidArgumentException;
 use LogicException;
 use F4\DB\Adapter\AdapterInterface;
 
@@ -27,6 +28,19 @@ class DelimitedIdentifier extends Fragment
         private readonly string $name,
         private readonly ?AdapterInterface $adapter = null,
     ) {
+        foreach ([
+            self::SINGLE_PARAMETER_PLACEHOLDER,
+            self::COMMA_PARAMETER_PLACEHOLDER,
+            self::SUBQUERY_PARAMETER_PLACEHOLDER,
+        ] as $placeholder) {
+            if (str_contains($this->name, $placeholder)) {
+                throw new InvalidArgumentException(sprintf(
+                    'Identifier "%s" contains the reserved placeholder token "%s"; placeholder tokens are not allowed in identifiers',
+                    $this->name,
+                    $placeholder,
+                ));
+            }
+        }
         parent::__construct();
     }
     public function getQuery(?AdapterInterface $adapter = null): string
