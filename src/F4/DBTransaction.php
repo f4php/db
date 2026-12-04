@@ -80,7 +80,12 @@ class DBTransaction
             array: $this->getQueries(),
         ));
     }
-    public function commit(): mixed
+    /**
+     * Runs all added queries in one transaction.
+     *
+     * @return array<int, mixed> One result per query passed to add(), in the same order
+     */
+    public function commit(): array
     {
         if ($this->queries === []) {
             throw new BadMethodCallException('Cannot commit a transaction in uncertain state or with no queued queries');
@@ -100,13 +105,13 @@ class DBTransaction
         // BEGIN runs outside the try/catch: if it fails, this transaction never
         // started, so we must not roll back — the connection may already be inside
         // a transaction owned by the caller. Rethrow without touching it.
-        $beginResult = $runQuery(DB::raw('BEGIN'));
+        $runQuery(DB::raw('BEGIN'));
         try {
-            return [
-                $beginResult,
-                ...array_map(callback: $runQuery, array: $this->queries),
-                $runQuery(DB::raw('COMMIT')),
-            ];
+            // Results map 1:1 to the queries passed to add(), in order (index 0 is
+            // the first added query); BEGIN/COMMIT results are not included.
+            $results = array_map(callback: $runQuery, array: $this->queries);
+            $runQuery(DB::raw('COMMIT'));
+            return $results;
         } catch (Throwable $e) {
             try {
                 $runQuery(DB::raw('ROLLBACK'));

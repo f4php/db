@@ -115,7 +115,7 @@ final class DBTransactionTest extends TestCase
 
     /**
      * A failure after a successful BEGIN must still roll back, and the result
-     * shape stays [BEGIN result, ...user results, COMMIT result].
+     * shape stays [...user results].
      */
     public function testFailureAfterBeginRollsBack(): void
     {
@@ -209,7 +209,7 @@ final class DBTransactionTest extends TestCase
         $result = $transaction->commit();
 
         $this->assertIsArray($result);
-        $this->assertCount(3, $result, 'Result is [BEGIN, user query, COMMIT].');
+        $this->assertCount(1, $result, 'Result holds only the added query, not BEGIN/COMMIT.');
         $this->assertSame(['BEGIN', 'SELECT * FROM "T1"', 'COMMIT'], $adapter->executed);
         $this->assertSame(0, $adapter->discardCount, 'A successful commit must not discard the connection.');
     }
@@ -235,10 +235,10 @@ final class DBTransactionTest extends TestCase
             ])
             ->commit();
 
-        $this->assertSame([['id' => 2, 'name' => 'bob']], $result[1]);
-        $this->assertSame([['id' => 2, 'name' => 'carol', 'password_hash' => 'h2']], $result[2], 'Rules of one query must not leak into another.');
-        $this->assertSame([['id' => 1, 'name' => 'alice'], ['id' => 2, 'name' => 'carol']], $result[3]);
-        $this->assertSame([['id' => 1, 'password_hash' => 'h1']], $result[4], 'Rules of one query must not leak into another.');
+        $this->assertSame([['id' => 2, 'name' => 'bob']], $result[0]);
+        $this->assertSame([['id' => 2, 'name' => 'carol', 'password_hash' => 'h2']], $result[1], 'Rules of one query must not leak into another.');
+        $this->assertSame([['id' => 1, 'name' => 'alice'], ['id' => 2, 'name' => 'carol']], $result[2]);
+        $this->assertSame([['id' => 1, 'password_hash' => 'h1']], $result[3], 'Rules of one query must not leak into another.');
     }
 
     #[RequiresPhpExtension('sqlite3')]
@@ -265,7 +265,7 @@ final class DBTransactionTest extends TestCase
             ->add(DB::insert()->into('users')->values(['id' => 2, 'name' => 'bob', 'password_hash' => 'h2'])->returning('*')->concealing('pasword_hash')->concealingStrictly(false))
             ->commit();
 
-        $this->assertSame([['id' => 2, 'name' => 'bob', 'password_hash' => 'h2']], $result[1]);
+        $this->assertSame([['id' => 2, 'name' => 'bob', 'password_hash' => 'h2']], $result[0]);
         $this->assertNotNull(new DB(adapter: $adapter)->select()->from('users')->where(['id' => 2])->asRow());
     }
 }

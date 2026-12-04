@@ -34,8 +34,8 @@ use F4\DBTransaction;
  * - add() only queues statements; nothing runs before commit(). All
  *   statements and their values must therefore be known up front — PHP code
  *   cannot react to the result of statement 1 before statement 2 runs.
- * - commit() returns one result per executed statement including BEGIN and
- *   COMMIT: [begin, statement 1, statement 2, ..., commit].
+ * - commit() returns one result per added statement, in order:
+ *   [statement 1, statement 2, ...]. BEGIN and COMMIT are not included.
  */
 function archiveAuthor(int $authorId): void
 {
@@ -90,8 +90,8 @@ function createPostWithTags(int $authorId, string $slug, string $title, array $t
 
     $results = DBTransaction::add($statements)->commit();
 
-    // $results[0] is BEGIN; $results[1] holds the rows returned by the INSERT.
-    return $results[1][0]['id'];
+    // $results[0] holds the rows returned by the INSERT (the first added statement).
+    return $results[0][0]['id'];
 }
 
 /*
@@ -119,5 +119,6 @@ function createPostWithTags(int $authorId, string $slug, string $title, array $t
  * - Another statement: add one more builder to the add() list.
  * - Building the list conditionally: collect builders in an array with if
  *   statements, then DBTransaction::add($statements)->commit(), as in Tier 2.
- * - A statement's result: commit() returns them in order; index 0 is BEGIN.
+ * - A statement's result: commit() returns them in add() order;
+ *   index 0 is the first added statement.
  */
