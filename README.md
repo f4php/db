@@ -661,14 +661,14 @@ $rows = DB::with([
     ])
     ->select()
     ->from('project')
-    ->where(
+    ->where([
         '"unhandledRisks" IS NOT NULL',
         any::of([
           '"employeesCount" >= {#}' => $minEmployeesCount,
           'missionCritical' => true,
         ]),
         '"status" IN ({#,...#})' => $statusFilter,
-    )
+    ])
     ->asTable();
 ```
 
