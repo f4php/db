@@ -2,6 +2,8 @@
 
 **DB** is a database query builder and a core package of [F4](https://github.com/f4php/f4), a lightweight web development framework.
 
+Recipes, and a comparison with Laravel and Symfony, are at [db.f4php.org](https://db.f4php.org/).
+
 ## Table of Contents
 
 - [Installation](#installation)
