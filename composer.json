@@ -38,6 +38,7 @@
         "stan": "phpstan --level=3 analyse src tests/F4 recipes"
     },
     "require": {
+        "ext-mbstring": "*",
         "ext-pgsql": "*",
         "php": "^8.4.28",
         "composer/pcre": "^3.3",

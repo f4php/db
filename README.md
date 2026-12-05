@@ -26,7 +26,7 @@ Recipes, and a comparison with Laravel and Symfony, are at [db.f4php.org](https:
 composer require f4php/db
 ```
 
-PostgreSQL is the primary, first-class database and `ext-pgsql` is a package requirement. Optional adapters are also included for SQLite (`ext-sqlite3`) and MySQL (`ext-mysqli`); these extensions are listed under Composer `suggest` and must be installed separately when the corresponding adapter is used. The optional adapters do not currently remove the package-level `ext-pgsql` requirement.
+DB requires PHP 8.4.28 or later. PostgreSQL is the primary, first-class database and `ext-pgsql` is a package requirement, as is `ext-mbstring`, which the builder uses to parse identifiers. Optional adapters are also included for SQLite (`ext-sqlite3`) and MySQL (`ext-mysqli`); these extensions are listed under Composer `suggest` and must be installed separately when the corresponding adapter is used. The optional adapters do not currently remove the package-level `ext-pgsql` requirement.
 
 ## Recipes and AI Coding Agents
 
