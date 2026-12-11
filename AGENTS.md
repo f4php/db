@@ -4,13 +4,13 @@ DB is a database query builder with a fluent PHP interface that closely mirrors 
 
 ## Recipes: how code using DB should look
 
-[recipes/](recipes/README.md) holds executable PHP recipes for common tasks (selecting, filtering, pagination, joins, grouping, related records, writes, transactions). Whenever you write or review code that *uses* the query builder — examples, docs, tests of usage patterns, or application code:
+Recipes are published at https://db.f4php.org/, not in this repository. Whenever you write or review code that *uses* the query builder (examples, docs, tests of usage patterns, or application code):
 
-1. Pick the matching recipe from the index [recipes/README.md](recipes/README.md) and read only that file.
-2. Start from its Tier 1 implementation. Escalate to a higher tier only for a concrete requirement the recipe names, and be able to state it.
+1. Read the index at https://db.f4php.org/llms.txt and open only the matching recipe, in its Markdown form (`index.md` next to the HTML page). The API reference is https://db.f4php.org/api.md.
+2. Start from the recipe's Basic level. Move to Advanced, Sophisticated or Extreme only for a concrete requirement the recipe names, and be able to state it.
 3. Never add complexity for extensibility, future-proofing or hypothetical needs; prefer the library's own features and plain application code over new abstractions.
 
-General rules shared by all recipes: [recipes/conventions.md](recipes/conventions.md). Maintaining recipes (format, tests, consumer integration): [recipes/MAINTAINING.md](recipes/MAINTAINING.md). Recipe tests run against PostgreSQL with `composer test:recipes`; `composer test` runs unit and recipe tests.
+The recipes' source is the db-f4php-org repository (https://github.com/f4php/db-f4php-org). When a change here alters behavior a recipe shows, that site needs updating too.
 
 ## Architecture Overview
 

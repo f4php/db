@@ -25,17 +25,9 @@
             "nodejs-php-fallback/nodejs-php-fallback": true
         }
     },
-    "bin": [
-        "bin/f4php-db-agents"
-    ],
     "scripts": {
-        "test": [
-            "@test:unit",
-            "@test:recipes"
-        ],
-        "test:unit": "phpunit --bootstrap tests/F4/Config.php --display-warnings --display-phpunit-deprecations --fail-on-deprecation tests/F4",
-        "test:recipes": "phpunit --bootstrap tests/Recipes/bootstrap.php --display-warnings --display-skipped --display-phpunit-deprecations --fail-on-deprecation tests/Recipes",
-        "stan": "phpstan --level=3 analyse src tests/F4 recipes"
+        "test": "phpunit --bootstrap tests/F4/Config.php --display-warnings --display-phpunit-deprecations --fail-on-deprecation tests/F4",
+        "stan": "phpstan --level=3 analyse src tests/F4"
     },
     "require": {
         "ext-mbstring": "*",

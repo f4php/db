@@ -2,7 +2,7 @@
 
 **DB** is a database query builder and a core package of [F4](https://github.com/f4php/f4), a lightweight web development framework.
 
-Recipes, and a comparison with Laravel and Symfony, are at [db.f4php.org](https://db.f4php.org/).
+Recipes, an API reference and a comparison with Laravel and Symfony are at [db.f4php.org](https://db.f4php.org/), in HTML and in Markdown for coding agents ([llms.txt](https://db.f4php.org/llms.txt)).
 
 ## Table of Contents
 
@@ -30,17 +30,15 @@ DB requires PHP 8.4.28 or later. PostgreSQL is the primary, first-class database
 
 ## Recipes and AI Coding Agents
 
-[recipes/](recipes/README.md) contains tested, runnable PHP recipes for common tasks: selecting and filtering, pagination, joins, grouping, related records, inserts/updates/upserts and transactions. Each starts with the conventional solution and explains when a more complex variant is justified. They are written for developers and for coding agents alike.
+Recipes are published at [db.f4php.org](https://db.f4php.org/), not in this package. They cover building statements, choosing a result method, conditions and joins, pagination, grouping, loading related records, subqueries and placeholders, safe writes (duplicates, upserts, get or create), transactions, and connections and adapters, each in levels from Basic to Sophisticated, some up to Extreme.
 
-Coding agents do not read instruction files inside `vendor/` on their own. To point them at the recipes, run once in your project root:
+The site is meant for coding agents as well as people:
 
-```bash
-vendor/bin/f4php-db-agents install
-```
+- [db.f4php.org/llms.txt](https://db.f4php.org/llms.txt) is an index in the [llms.txt](https://llmstxt.org/) format that links to every recipe.
+- Every recipe is also served as plain Markdown, at `index.md` next to its HTML page.
+- [db.f4php.org/api.md](https://db.f4php.org/api.md) is the API reference as Markdown.
 
-This adds a short, marked block linking to `vendor/f4php/db/recipes/` to your `AGENTS.md` (used by Codex, Cursor, GitHub Copilot and others; created if missing), and makes Claude Code read it: a missing `CLAUDE.md` is created containing `@AGENTS.md`, one that already imports `@AGENTS.md` is left alone, and any other `CLAUDE.md` gets the same block. Nothing outside the block is changed, and the command is safe to re-run after upgrades. `vendor/bin/f4php-db-agents uninstall` removes the block again (and deletes files that contain nothing else). Commit the resulting files so the whole team's agents use them.
-
-Limitations: agents follow the links when they decide the task involves database code; an instruction file cannot force it. Tools that read neither `AGENTS.md` nor `CLAUDE.md` need the link added to their own rules (for example a Cursor `.cursor/rules/*.mdc` file).
+To have a coding agent follow the recipes in your project, point it at `https://db.f4php.org/llms.txt` from your `AGENTS.md`, `CLAUDE.md` or equivalent.
 
 ## Quick Start
 
