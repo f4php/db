@@ -12,10 +12,6 @@ use F4\DB\{
 
 interface QueryBuilderInterface extends FragmentCollectionInterface, FragmentInterface
 {
-    public function addColumn(...$arguments): static;
-    public function addColumnIfNotExists(...$arguments): static;
-    public function alterColumn(...$arguments): static;
-    public function alterTableIfExists(...$arguments): static;
     /**
      * Remove keys concealed with concealing() (and not revealed) from a result set
      * produced by executing this query. Used by commit() and by callers that execute
@@ -26,14 +22,6 @@ interface QueryBuilderInterface extends FragmentCollectionInterface, FragmentInt
     public function asSQL(): string;
     public function asTable(): array;
     public function asValue(string|int $index = 0): mixed;
-    public function createIndex(...$arguments): static;
-    public function createIndexIfNotExists(...$arguments): static;
-    public function createTable(string $name, array $columns): static;
-    public function createTableIfNotExists(string $name, array $columns): static;
-    public function createView(...$arguments): static;
-    public function createOrReplaceView(...$arguments): static;
-    public function createMaterializedView(...$arguments): static;
-    public function createMaterializedViewIfNotExists(...$arguments): static;
     public function commit(?int $stopAfter = null): array;
     public function concealing(...$arguments): static;
     /**
@@ -51,8 +39,6 @@ interface QueryBuilderInterface extends FragmentCollectionInterface, FragmentInt
     public function doSelectForShare(): static;
     public function doSelectForUpdate(): static;
     public function doUpdateSet(...$arguments): static;
-    public function dropColumn(...$arguments): static;
-    public function dropColumnIfExists(...$arguments): static;
     public function dropTable(...$arguments): static;
     public function dropTableIfExists(...$arguments): static;
     public function dropTableWithCascade(...$arguments): static;

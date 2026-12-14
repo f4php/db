@@ -24,20 +24,8 @@ use function str_contains;
  * @package F4\DB
  * @author Dennis Kreminsky <dennis@kreminsky.com>
  *
- * @method static QueryBuilderInterface addColumn(...$arguments) Add column
- * @method static QueryBuilderInterface addColumnIfNotExists(...$arguments) Add column if not exists
- * @method static QueryBuilderInterface alterColumn(...$arguments) Alter column
- * @method static QueryBuilderInterface alterTableIfExists(...$arguments) Alter table if exists
  * @method static QueryBuilderInterface concealing(...$arguments) Conceal result keys
  * @method static QueryBuilderInterface concealingStrictly(bool $strict = true) Set per-query strict concealment
- * @method static QueryBuilderInterface createIndex(...$arguments) Create index
- * @method static QueryBuilderInterface createIndexIfNotExists(...$arguments) Create index if not exists
- * @method static QueryBuilderInterface createTable(string $name, array $columns) Create table
- * @method static QueryBuilderInterface createTableIfNotExists(string $name, array $columns) Create table if not exists
- * @method static QueryBuilderInterface createView(...$arguments) Create view
- * @method static QueryBuilderInterface createOrReplaceView(...$arguments) Create or replace view
- * @method static QueryBuilderInterface createMaterializedView(...$arguments) Create materialized view
- * @method static QueryBuilderInterface createMaterializedViewIfNotExists(...$arguments) Create materialized view if not exists
  * @method static QueryBuilderInterface crossJoin(...$arguments) Cross join
  * @method static QueryBuilderInterface crossJoinLateral(...$arguments) Cross join lateral
  * @method static QueryBuilderInterface delete() Delete
@@ -48,8 +36,6 @@ use function str_contains;
  * @method static QueryBuilderInterface doSelectForShare() Do select for share
  * @method static QueryBuilderInterface doSelectForUpdate() Do select for update
  * @method static QueryBuilderInterface doUpdateSet(...$arguments) Do update set
- * @method static QueryBuilderInterface dropColumn(...$arguments) Drop column
- * @method static QueryBuilderInterface dropColumnIfExists(...$arguments) Drop column if exists
  * @method static QueryBuilderInterface dropTable(...$arguments) Drop table
  * @method static QueryBuilderInterface dropTableIfExists(...$arguments) Drop table if exists
  * @method static QueryBuilderInterface dropTableWithCascade(...$arguments) Drop table with cascade
@@ -101,20 +87,8 @@ use function str_contains;
  * @method static QueryBuilderInterface with(...$arguments) With
  * @method static QueryBuilderInterface withRecursive(...$arguments) With recursive
  *
- * @method QueryBuilderInterface addColumn(...$arguments) Add column
- * @method QueryBuilderInterface addColumnIfNotExists(...$arguments) Add column if not exists
- * @method QueryBuilderInterface alterColumn(...$arguments) Alter column
- * @method QueryBuilderInterface alterTableIfExists(...$arguments) Alter table if exists
  * @method QueryBuilderInterface concealing(...$arguments) Conceal result keys
  * @method QueryBuilderInterface concealingStrictly(bool $strict = true) Set per-query strict concealment
- * @method QueryBuilderInterface createIndex(...$arguments) Create index
- * @method QueryBuilderInterface createIndexIfNotExists(...$arguments) Create index if not exists
- * @method QueryBuilderInterface createTable(string $name, array $columns) Create table
- * @method QueryBuilderInterface createTableIfNotExists(string $name, array $columns) Create table if not exists
- * @method QueryBuilderInterface createView(...$arguments) Create view
- * @method QueryBuilderInterface createOrReplaceView(...$arguments) Create or replace view
- * @method QueryBuilderInterface createMaterializedView(...$arguments) Create materialized view
- * @method QueryBuilderInterface createMaterializedViewIfNotExists(...$arguments) Create materialized view if not exists
  * @method QueryBuilderInterface crossJoin(...$arguments) Cross join
  * @method QueryBuilderInterface crossJoinLateral(...$arguments) Cross join lateral
  * @method QueryBuilderInterface delete(...$arguments) Delete
@@ -125,8 +99,6 @@ use function str_contains;
  * @method QueryBuilderInterface doSelectForShare() Do select for share
  * @method QueryBuilderInterface doSelectForUpdate() Do select for update
  * @method QueryBuilderInterface doUpdateSet(...$arguments) Do update set
- * @method QueryBuilderInterface dropColumn(...$arguments) Drop column
- * @method QueryBuilderInterface dropColumnIfExists(...$arguments) Drop column if exists
  * @method QueryBuilderInterface dropTable(...$arguments) Drop table
  * @method QueryBuilderInterface dropTableIfExists(...$arguments) Drop table if exists
  * @method QueryBuilderInterface dropTableWithCascade(...$arguments) Drop table with cascade

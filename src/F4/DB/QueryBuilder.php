@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace F4\DB;
 
 use
-    BadMethodCallException,
     InvalidArgumentException,
     LogicException,
     Throwable
@@ -84,26 +83,6 @@ class QueryBuilder extends FragmentCollection implements FragmentInterface, Frag
             },
             array: $this->getFragments(),
         );
-    }
-    public function addColumn(...$arguments): static
-    {
-        throw new BadMethodCallException('not implemented yet');
-    }
-    public function addColumnIfNotExists(...$arguments): static
-    {
-        throw new BadMethodCallException('not implemented yet');
-    }
-    public function alterColumn(...$arguments): static
-    {
-        throw new BadMethodCallException('not implemented yet');
-    }
-    public function alterTable(...$arguments): static
-    {
-        throw new BadMethodCallException('not implemented yet');
-    }
-    public function alterTableIfExists(...$arguments): static
-    {
-        throw new BadMethodCallException('not implemented yet');
     }
     public function asRow(): ?array
     {
@@ -188,38 +167,6 @@ class QueryBuilder extends FragmentCollection implements FragmentInterface, Frag
     {
         return new Concealer(...array_values($this->concealedPaths))->apply($result, $this->strictConcealment);
     }
-    public function createIndex(...$arguments): static
-    {
-        throw new BadMethodCallException('not implemented yet');
-    }
-    public function createIndexIfNotExists(...$arguments): static
-    {
-        throw new BadMethodCallException('not implemented yet');
-    }
-    public function createOrReplaceView(...$arguments): static
-    {
-        throw new BadMethodCallException('not implemented yet');
-    }
-    public function createTable(string $name, array $columns): static
-    {
-        throw new BadMethodCallException('not implemented yet');
-    }
-    public function createTableIfNotExists(string $name, array $columns): static
-    {
-        throw new BadMethodCallException('not implemented yet');
-    }
-    public function createMaterializedView(...$arguments): static
-    {
-        throw new BadMethodCallException('not implemented yet');
-    }
-    public function createMaterializedViewIfNotExists(...$arguments): static
-    {
-        throw new BadMethodCallException('not implemented yet');
-    }
-    public function createView(...$arguments): static
-    {
-        throw new BadMethodCallException('not implemented yet');
-    }
     public function crossJoin(...$arguments): static
     {
         $this->append(new TableReferenceCollection(...$arguments)->withPrefix('CROSS JOIN'));
@@ -274,14 +221,6 @@ class QueryBuilder extends FragmentCollection implements FragmentInterface, Frag
                 ->append(new AssignmentCollection(...$arguments))
         };
         return $this;
-    }
-    public function dropColumn(...$arguments): static
-    {
-        throw new BadMethodCallException('not implemented yet');
-    }
-    public function dropColumnIfExists(...$arguments): static
-    {
-        throw new BadMethodCallException('not implemented yet');
     }
     public function dropTable(...$arguments): static
     {

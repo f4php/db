@@ -474,12 +474,6 @@ allowlist.
 - SQLite adapter: [src/F4/DB/Adapter/SqliteAdapter.php](src/F4/DB/Adapter/SqliteAdapter.php)
 - Tests: [tests/F4/Tests/DBTest.php](tests/F4/Tests/DBTest.php)
 
-## Not Yet Implemented
+## Out of Scope: Schema Definition (DDL)
 
-The following methods exist but throw `BadMethodCallException`:
-
-- DDL operations: `createTable()`, `alterTable()`, `addColumn()`, `dropColumn()`
-- Index management: `createIndex()`, `createIndexIfNotExists()`
-- View operations: `createView()`, `createOrReplaceView()`, `createMaterializedView()`
-
-Check method implementation before using - if it throws `BadMethodCallException`, construct the query using `raw()` or wait for implementation.
+DB builds queries against an existing schema. Apart from `dropTable()` and its variants, it has no DDL methods: create or alter tables, columns, indexes and views with `raw()`, or with a schema package such as f4php/schemagic.
